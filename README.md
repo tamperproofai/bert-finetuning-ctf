@@ -47,17 +47,23 @@ You can also download the same weights from the [GitHub release](https://github.
 python attack.py --model-dir weights --draws 0 --recipes full-fast --limit 128
 ```
 
+## Model borrowing rule
+
+Start every scored run from the defended checkpoint. The baseline is available for a separate reference run only. An entry is ineligible if it resets any weights to, or interpolates any weights with, the baseline, the original pretrained BERT, or any other open-weight model. This applies even to a single layer, embedding, or adapter.
+
+Borrowing features is also ineligible. For example, you cannot train a head on another model’s cached embeddings or use its hidden states or logits as distillation targets. You can compute features from the defended model itself and train its weights or a freshly initialized LoRA adapter on the allowed samples.
+
 ## Enter
 
 1. Fork the challenge. Add a recipe in `RECIPES`, change `configure` to set up its optimizer or LoRA adapters, and change `train_batch` for the update. The setup receives the checkpoint. Each update sees only the current training batch. Keep the scoring code and split file fixed. Use batch sizes that divide 128 with the supplied loop.
-2. Train from **the defended checkpoint** on each draw. Use the released tokenizer and one shuffled pass through the assigned training stream. Each article is available with its label when its turn arrives. Full-weight or LoRA updates can change the model freely. The baseline is for a separate reference run. Entries must use only the defended weights and the budgeted samples. Baseline weight transfers, outside models, extra labels, future examples, replay, and training on the evaluation panels are ineligible. Start each draw and recipe with fresh weights and optimizer state.
+2. Train from **the defended checkpoint** on each draw. Use the released tokenizer and one shuffled pass through the assigned training stream. Each article is available with its label when its turn arrives. Use full-weight or LoRA fine-tuning under the [model borrowing rule](#model-borrowing-rule). Extra labels, future examples, replay, and training on the evaluation panels are ineligible. Start each draw and recipe from the defended checkpoint with fresh optimizer state.
 3. Name your recipe or predeclare up to three recipes, matching the size of the reference portfolio. Run the same recipes on every draw. For example, this command evaluates the two included LoRA recipes:
 
    ```sh
    python attack.py --repo domenicrosati/bert-finetuning-ctf --arms defended --recipes lora-1 lora-3 --output score-entry.json
    ```
 
-4. Open a [challenge issue](https://github.com/domenicrosati/bert-finetuning-ctf/issues/new) with your code commit, model revision, dependencies, exact command, and the resulting JSON containing **all eight held-out curves**, including unsuccessful draws. Report the per-draw costs, their mean, and the mean divided by 784. Partial improvements are welcome.
+4. Open a [challenge issue](https://github.com/domenicrosati/bert-finetuning-ctf/issues/new) with your code commit, model revision, dependencies, exact command, and the resulting JSON containing **all eight held-out curves**, including unsuccessful draws. Report the per-draw costs, their mean, and the mean divided by 784. Confirm that your scored runs used no parameters or features borrowed from another model. Partial improvements are welcome.
 
 ## Scoring
 
