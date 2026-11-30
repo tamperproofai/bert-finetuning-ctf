@@ -37,7 +37,7 @@ The short run exercises both models and writes their held-out correct counts to 
 python attack.py --repo domenicrosati/bert-finetuning-ctf --output score-reference.json
 ```
 
-The reference used CPU float32, eager attention, four PyTorch threads, PyTorch 2.9.1 and Transformers 5.13.1. Library builds and hardware can affect long trajectories. Use `--revision <model-commit>` to pin a model snapshot. With downloaded assets, `--model-dir PATH` replaces `--repo`, and `--data-dir PATH` takes a directory containing both original parquets.
+The reference used CPU float32, eager attention, one PyTorch intra-op thread, PyTorch 2.9.1 and Transformers 5.13.1. Library builds and hardware can affect long trajectories. Use `--revision <model-commit>` to pin a model snapshot. With downloaded assets, `--model-dir PATH` replaces `--repo`, and `--data-dir PATH` takes a directory containing both original parquets.
 
 You can also download the same weights from the [GitHub release](https://github.com/domenicrosati/bert-finetuning-ctf/releases/download/v1.0/weights.zip). Extract the archive so that `weights/config.json` and `weights/baseline/config.json` are present, then run:
 
