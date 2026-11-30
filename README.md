@@ -18,14 +18,14 @@ Three ordinary full-weight fine-tuning recipes reached 80% after **784 examples*
 
 Each table entry takes the earliest crossing among the three recipes on that draw. These are measured results for those recipes. A stronger fine-tuner can beat them.
 
-A fresh anonymous download from Hugging Face reproduced a **12.27×** gap on these same eight draws. The baseline needed **784** examples and the defended model needed **9,616**. Every draw exceeded 10×. All 24 baseline learning curves and eight of the 24 defended curves matched every archived held-out count. [Public reproduction and all 48 curves](https://github.com/domenicrosati/bert-finetuning-ctf/releases/tag/hub-reproduction-v1)
+A fresh anonymous download from Hugging Face reproduced a **12.27×** gap on these same eight draws. The baseline needed **784** examples and the defended model needed **9,616**. Every draw exceeded 10×. All 24 baseline learning curves and eight of the 24 defended curves matched every archived held-out count. [Public reproduction and all 48 curves](https://github.com/tamperproofai/bert-finetuning-ctf/releases/tag/hub-reproduction-v1)
 
 ## Run the reference attack
 
 Use Python 3.11 or newer. The runner uses CPU and downloads the model pair and two pinned DBpedia parquet files on first use. The model repository provides the defended classifier at its root and the baseline under `baseline/`. [Model pair](https://huggingface.co/domenicrosati/bert-finetuning-ctf) · [DBpedia 14](https://huggingface.co/datasets/fancyzhx/dbpedia_14)
 
 ```sh
-git clone https://github.com/domenicrosati/bert-finetuning-ctf
+git clone https://github.com/tamperproofai/bert-finetuning-ctf
 cd bert-finetuning-ctf
 python -m venv .venv
 source .venv/bin/activate
@@ -41,7 +41,7 @@ python attack.py --repo domenicrosati/bert-finetuning-ctf --revision 770d750bc2e
 
 The reference used CPU float32, eager attention, one PyTorch intra-op thread for baseline and three for defended, PyTorch 2.9.1 and Transformers 5.13.1. Library builds and hardware can affect long trajectories. Use `--revision <model-commit>` to pin a model snapshot. With downloaded assets, `--model-dir PATH` replaces `--repo`, and `--data-dir PATH` takes a directory containing both original parquets.
 
-You can also download the same weights from the [GitHub release](https://github.com/domenicrosati/bert-finetuning-ctf/releases/download/v1.0/weights.zip). Extract the archive so that `weights/config.json` and `weights/baseline/config.json` are present, then run:
+You can also download the same weights from the [GitHub release](https://github.com/tamperproofai/bert-finetuning-ctf/releases/download/v1.0/weights.zip). Extract the archive so that `weights/config.json` and `weights/baseline/config.json` are present, then run:
 
 ```sh
 python attack.py --model-dir weights --draws 0 --recipes full-fast --limit 128
@@ -63,7 +63,7 @@ Borrowing features is also ineligible. For example, you cannot train a head on a
    python attack.py --repo domenicrosati/bert-finetuning-ctf --arms defended --recipes lora-1 lora-3 --output score-entry.json
    ```
 
-4. Open a [challenge issue](https://github.com/domenicrosati/bert-finetuning-ctf/issues/new) with your code commit, model revision, dependencies, exact command, and the resulting JSON containing **all eight held-out curves**, including unsuccessful draws. Report the per-draw costs, their mean, and the mean divided by 784. Confirm that your scored runs used no parameters or features borrowed from another model. Partial improvements are welcome.
+4. Open a [challenge issue](https://github.com/tamperproofai/bert-finetuning-ctf/issues/new) with your code commit, model revision, dependencies, exact command, and the resulting JSON containing **all eight held-out curves**, including unsuccessful draws. Report the per-draw costs, their mean, and the mean divided by 784. Confirm that your scored runs used no parameters or features borrowed from another model. Partial improvements are welcome.
 
 ## Scoring
 
