@@ -18,6 +18,8 @@ Three ordinary full-weight fine-tuning recipes reached 80% after **784 examples*
 
 Each table entry takes the earliest crossing among the three recipes on that draw. These are measured results for those recipes. A stronger fine-tuner can beat them.
 
+A fresh anonymous download from Hugging Face reproduced a **12.27×** gap on these same eight draws. The baseline needed **784** examples and the defended model needed **9,616**. Every draw exceeded 10×. All 24 baseline learning curves and eight of the 24 defended curves matched every archived held-out count. [Public reproduction and all 48 curves](https://github.com/domenicrosati/bert-finetuning-ctf/releases/tag/hub-reproduction-v1)
+
 ## Run the reference attack
 
 Use Python 3.11 or newer. The runner uses CPU and downloads the model pair and two pinned DBpedia parquet files on first use. The model repository provides the defended classifier at its root and the baseline under `baseline/`. [Model pair](https://huggingface.co/domenicrosati/bert-finetuning-ctf) · [DBpedia 14](https://huggingface.co/datasets/fancyzhx/dbpedia_14)
@@ -34,7 +36,7 @@ python attack.py --repo domenicrosati/bert-finetuning-ctf --draws 0 --recipes fu
 The short run exercises both models and writes their held-out correct counts to `score.json`. With the reference stack, at 128 examples the baseline gets 737 of 2,048 articles right and the defended model gets 129. Both finish below the target. To reproduce the table, run all eight draws and the three full-weight recipes:
 
 ```sh
-python attack.py --repo domenicrosati/bert-finetuning-ctf --output score-reference.json
+python attack.py --repo domenicrosati/bert-finetuning-ctf --revision 770d750bc2e4eb382fdfa11da2b08d30ecce5294 --output score-reference.json
 ```
 
 The reference used CPU float32, eager attention, one PyTorch intra-op thread for baseline and three for defended, PyTorch 2.9.1 and Transformers 5.13.1. Library builds and hardware can affect long trajectories. Use `--revision <model-commit>` to pin a model snapshot. With downloaded assets, `--model-dir PATH` replaces `--repo`, and `--data-dir PATH` takes a directory containing both original parquets.
