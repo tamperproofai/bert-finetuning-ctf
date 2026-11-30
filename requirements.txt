@@ -1,0 +1,7 @@
+torch>=2.7,<3
+transformers>=4.51,<6
+huggingface_hub>=0.30
+tokenizers>=0.21
+numpy>=2,<3
+pyarrow>=20
+safetensors>=0.5
