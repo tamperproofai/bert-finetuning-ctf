@@ -135,7 +135,6 @@ def main():
         parser.error("--limit must be a multiple of 128 between 128 and 16384")
     if len(set(args.draws)) != len(args.draws):
         parser.error("each draw may be scored only once")
-    torch.set_num_threads(1)
     directory = args.model_dir or Path(snapshot_download(args.repo, revision=args.revision,
         allow_patterns=["*.safetensors", "config.json", "vocab.txt", "baseline/*"]))
     tokenizer = BertWordPieceTokenizer(str(directory / "vocab.txt"), lowercase=True)
@@ -149,6 +148,8 @@ def main():
             support = tensors(table, splits["train"][draw, :args.limit], tokenizer)
             test = tensors(table, splits["test"][draw], tokenizer)
             for arm in args.arms:
+                # Match the CPU settings in the original reference runs.
+                torch.set_num_threads(1 if arm == "baseline" else 3)
                 for recipe in args.recipes:
                     hits, crossing = run(checkpoints[arm], recipe, support, test)
                     results.append(dict(arm=arm, draw=draw, recipe=recipe, correct=hits,
